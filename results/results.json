@@ -1,0 +1,247 @@
+{
+  "generated": "2026-07-03T06:29:19.535065+00:00",
+  "model": {
+    "name": "qwen2.5-0.5b-instruct",
+    "repo": "Qwen/Qwen2.5-0.5B-Instruct-GGUF",
+    "params": 630167424
+  },
+  "objective": "latency",
+  "workload": {
+    "n_prompt": 512,
+    "n_gen": 128,
+    "reps": 3
+  },
+  "host": {
+    "arch": "aarch64",
+    "cores": 4,
+    "model": "Arm CPU (part 0xd49)",
+    "features": [
+      "bf16",
+      "dotprod",
+      "fp16",
+      "i8mm",
+      "neon",
+      "sve",
+      "sve2"
+    ],
+    "backend": "CPU",
+    "llama_commit": "fdb1db8"
+  },
+  "baseline": {
+    "config": {
+      "build": "portable",
+      "quant": "F16",
+      "threads": 4,
+      "flash_attn": false,
+      "cache_type_k": "f16",
+      "cache_type_v": "f16",
+      "n_batch": 2048
+    },
+    "pp_tps": 132.696,
+    "tg_tps": 23.102,
+    "size_mb": 1202.09,
+    "ok": true,
+    "error": ""
+  },
+  "best": {
+    "config": {
+      "build": "arm",
+      "quant": "Q4_0",
+      "threads": 4,
+      "flash_attn": true,
+      "cache_type_k": "f16",
+      "cache_type_v": "f16",
+      "n_batch": 2048
+    },
+    "pp_tps": 362.15,
+    "tg_tps": 116.213,
+    "size_mb": 403.2,
+    "ok": true,
+    "error": ""
+  },
+  "headline": {
+    "decode_speedup_x": 5.03,
+    "size_reduction_pct": 66.5,
+    "arm_build_speedup_x": 2.18
+  },
+  "pareto_front": [
+    {
+      "config": {
+        "build": "arm",
+        "quant": "Q4_0",
+        "threads": 4,
+        "flash_attn": true,
+        "cache_type_k": "f16",
+        "cache_type_v": "f16",
+        "n_batch": 2048
+      },
+      "pp_tps": 362.15,
+      "tg_tps": 116.213,
+      "size_mb": 403.2,
+      "ok": true,
+      "error": ""
+    }
+  ],
+  "trials": [
+    {
+      "config": {
+        "build": "portable",
+        "quant": "F16",
+        "threads": 4,
+        "flash_attn": false,
+        "cache_type_k": "f16",
+        "cache_type_v": "f16",
+        "n_batch": 2048
+      },
+      "pp_tps": 132.696,
+      "tg_tps": 23.102,
+      "size_mb": 1202.09,
+      "ok": true,
+      "error": ""
+    },
+    {
+      "config": {
+        "build": "portable",
+        "quant": "Q4_0",
+        "threads": 4,
+        "flash_attn": false,
+        "cache_type_k": "f16",
+        "cache_type_v": "f16",
+        "n_batch": 2048
+      },
+      "pp_tps": 87.366,
+      "tg_tps": 52.739,
+      "size_mb": 403.2,
+      "ok": true,
+      "error": ""
+    },
+    {
+      "config": {
+        "build": "arm",
+        "quant": "Q4_0",
+        "threads": 4,
+        "flash_attn": false,
+        "cache_type_k": "f16",
+        "cache_type_v": "f16",
+        "n_batch": 2048
+      },
+      "pp_tps": 515.932,
+      "tg_tps": 115.037,
+      "size_mb": 403.2,
+      "ok": true,
+      "error": ""
+    },
+    {
+      "config": {
+        "build": "arm",
+        "quant": "F16",
+        "threads": 4,
+        "flash_attn": false,
+        "cache_type_k": "f16",
+        "cache_type_v": "f16",
+        "n_batch": 2048
+      },
+      "pp_tps": 182.561,
+      "tg_tps": 57.147,
+      "size_mb": 1202.09,
+      "ok": true,
+      "error": ""
+    },
+    {
+      "config": {
+        "build": "arm",
+        "quant": "Q8_0",
+        "threads": 4,
+        "flash_attn": false,
+        "cache_type_k": "f16",
+        "cache_type_v": "f16",
+        "n_batch": 2048
+      },
+      "pp_tps": 759.606,
+      "tg_tps": 114.055,
+      "size_mb": 638.74,
+      "ok": true,
+      "error": ""
+    },
+    {
+      "config": {
+        "build": "arm",
+        "quant": "Q4_K_M",
+        "threads": 4,
+        "flash_attn": false,
+        "cache_type_k": "f16",
+        "cache_type_v": "f16",
+        "n_batch": 2048
+      },
+      "pp_tps": 148.12,
+      "tg_tps": 77.38,
+      "size_mb": 462.96,
+      "ok": true,
+      "error": ""
+    },
+    {
+      "config": {
+        "build": "arm",
+        "quant": "Q4_0",
+        "threads": 2,
+        "flash_attn": false,
+        "cache_type_k": "f16",
+        "cache_type_v": "f16",
+        "n_batch": 2048
+      },
+      "pp_tps": 260.951,
+      "tg_tps": 67.585,
+      "size_mb": 403.2,
+      "ok": true,
+      "error": ""
+    },
+    {
+      "config": {
+        "build": "arm",
+        "quant": "Q4_0",
+        "threads": 3,
+        "flash_attn": false,
+        "cache_type_k": "f16",
+        "cache_type_v": "f16",
+        "n_batch": 2048
+      },
+      "pp_tps": 385.606,
+      "tg_tps": 93.714,
+      "size_mb": 403.2,
+      "ok": true,
+      "error": ""
+    },
+    {
+      "config": {
+        "build": "arm",
+        "quant": "Q4_0",
+        "threads": 4,
+        "flash_attn": true,
+        "cache_type_k": "f16",
+        "cache_type_v": "f16",
+        "n_batch": 2048
+      },
+      "pp_tps": 362.15,
+      "tg_tps": 116.213,
+      "size_mb": 403.2,
+      "ok": true,
+      "error": ""
+    },
+    {
+      "config": {
+        "build": "arm",
+        "quant": "Q4_0",
+        "threads": 4,
+        "flash_attn": true,
+        "cache_type_k": "q8_0",
+        "cache_type_v": "q8_0",
+        "n_batch": 2048
+      },
+      "pp_tps": 477.589,
+      "tg_tps": 115.222,
+      "size_mb": 403.2,
+      "ok": true,
+      "error": ""
+    }
+  ]
+}

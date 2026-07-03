@@ -12,6 +12,25 @@ The twist: you do not need Arm hardware to trust the results. The benchmark runs
 on GitHub's free Arm64 runners, so anyone can open the Actions tab, press run,
 and get the same numbers on the same silicon.
 
+## Results on Arm64
+
+These numbers come from a full tune of Qwen2.5 0.5B Instruct on a GitHub hosted
+`ubuntu-24.04-arm` runner (4 vCPU, a Neoverse V2 class core with `dotprod`,
+`i8mm`, `bf16` and `sve2`). The run that produced them is
+[here](https://github.com/businessarshgoyal/armtune/actions/runs/28642535552),
+and the full artifacts are in [`results/`](results/report.md).
+
+| | config | decode tok/s | size MB |
+| --- | --- | --- | --- |
+| baseline | portable build, F16 | 23.1 | 1,202 |
+| tuned | arm build, Q4_0, flash attention on | 116.2 | 403 |
+
+- Decode speed went up **5.03x**, from 23.1 to 116.2 tokens per second.
+- The model got **66%** smaller, from 1,202 MB to 403 MB.
+- Holding the quantization fixed, just switching from the portable build to the
+  Arm build (dotprod, i8mm, KleidiAI) was worth **2.18x** on decode and close to
+  6x on prefill, which is the part most people leave on the table.
+
 ## Why this exists
 
 Running an LLM on an Arm server (Graviton, Ampere, and friends) can be several

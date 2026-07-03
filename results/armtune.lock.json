@@ -1,0 +1,11 @@
+{
+  "model": "qwen2.5-0.5b-instruct",
+  "build": "arm",
+  "quant": "Q4_0",
+  "threads": 4,
+  "flash_attn": true,
+  "cache_type_k": "f16",
+  "cache_type_v": "f16",
+  "n_batch": 2048,
+  "llama_run_command": "llama-cli -m qwen2.5-0.5b-instruct-Q4_0.gguf -t 4 -ctk f16 -ctv f16 -b 2048 -fa on"
+}
