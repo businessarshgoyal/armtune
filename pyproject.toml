@@ -1,0 +1,44 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "armtune"
+version = "0.1.0"
+description = "Auto-tune local LLM inference for Arm64 and prove the speedup."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "Apache-2.0" }
+authors = [{ name = "armtune contributors" }]
+keywords = ["arm", "aarch64", "llama.cpp", "llm", "inference", "benchmark", "graviton"]
+classifiers = [
+    "License :: OSI Approved :: Apache Software License",
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = []
+
+[project.optional-dependencies]
+charts = ["matplotlib>=3.6"]
+dev = ["pytest>=7", "matplotlib>=3.6", "ruff>=0.6"]
+
+[project.scripts]
+armtune = "armtune.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/businessarshgoyal/armtune"
+Issues = "https://github.com/businessarshgoyal/armtune/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+ignore = ["E501"]

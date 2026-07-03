@@ -1,0 +1,78 @@
+name: benchmark-arm64
+
+# The whole point of armtune is measurable Arm64 numbers, so the benchmark runs
+# on GitHub's free Arm64 runners. Anyone can re-run this from the Actions tab and
+# get the same results on the same hardware, no Graviton account required.
+
+on:
+  workflow_dispatch:
+    inputs:
+      model:
+        description: "HF base GGUF as <repo>:<file>, blank for the default 0.5B model"
+        required: false
+        default: ""
+      objective:
+        description: "latency, throughput or balanced"
+        required: false
+        default: "latency"
+      workload:
+        description: "<n_prompt>,<n_gen>"
+        required: false
+        default: "512,128"
+      quick:
+        description: "run the smaller search space"
+        type: boolean
+        required: false
+        default: false
+  push:
+    branches: [main]
+    paths:
+      - "src/**"
+      - ".github/workflows/benchmark.yml"
+
+jobs:
+  benchmark:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake build-essential git
+
+      - name: Install armtune
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[charts]"
+
+      - name: Show host
+        run: armtune info
+
+      - name: Tune
+        run: |
+          ARGS="--objective ${{ inputs.objective || 'latency' }} --out results"
+          ARGS="$ARGS --workload ${{ inputs.workload || '512,128' }}"
+          if [ -n "${{ inputs.model }}" ]; then ARGS="$ARGS --base-gguf ${{ inputs.model }}"; fi
+          if [ "${{ inputs.quick }}" = "true" ]; then ARGS="$ARGS --quick"; fi
+          echo "armtune tune $ARGS"
+          armtune tune $ARGS
+
+      - name: Publish report to job summary
+        if: always()
+        run: |
+          if [ -f results/report.md ]; then
+            cat results/report.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: armtune-results
+          path: results/
