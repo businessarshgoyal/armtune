@@ -87,8 +87,10 @@ def cmd_bench(args: argparse.Namespace) -> int:
     if not result.ok:
         print(f"benchmark failed: {result.error}", file=sys.stderr)
         return 1
-    print(f"prefill: {result.pp_tps:.1f} tok/s   decode: {result.tg_tps:.1f} tok/s   "
-          f"size: {result.model_size_mb:.1f} MB")
+    print(
+        f"prefill: {result.pp_tps:.1f} tok/s   decode: {result.tg_tps:.1f} tok/s   "
+        f"workload: {result.effective_tps(work):.1f} tok/s   size: {result.model_size_mb:.1f} MB"
+    )
     return 0
 
 
@@ -131,6 +133,7 @@ def cmd_tune(args: argparse.Namespace) -> int:
     print("Done.")
     print(f"  best config:   {report.best.config.describe()}")
     print(f"  decode speedup vs baseline: {report.speedup_vs_baseline():.2f}x")
+    print(f"  effective workload throughput: {report.best.effective_tps(workload):.1f} tok/s")
     print(f"  size reduction vs baseline: {100 * report.size_reduction():.0f}%")
     if report.build_speedup() > 0:
         print(f"  arm build vs portable build: {report.build_speedup():.2f}x")

@@ -119,7 +119,8 @@ speed for people who care more about memory than raw tokens per second.
 The objective decides what "best" means:
 
 - `latency` maximizes decode speed, which is what a chat user feels,
-- `throughput` weights prefill and decode equally, for batch and serving,
+- `throughput` maximizes end-to-end tokens per second for the selected workload,
+  accounting for the time spent in both prefill and decode,
 - `balanced` sits in between.
 
 ## Project layout

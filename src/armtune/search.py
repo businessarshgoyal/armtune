@@ -107,7 +107,9 @@ class Tuner:
         return result
 
     def _better(self, a: BenchResult, b: BenchResult) -> BenchResult:
-        return a if a.score(self.objective) >= b.score(self.objective) else b
+        a_score = a.score(self.objective, self.workload)
+        b_score = b.score(self.objective, self.workload)
+        return a if a_score >= b_score else b
 
     def run(self, spec: ModelSpec, space: SearchSpec) -> TuneReport:
         cores = self.cpu.cores
@@ -128,7 +130,10 @@ class Tuner:
         for build in space.builds:
             cfg = RunConfig(build=build, quant=match_quant, threads=cores)
             build_results[build] = self._bench(spec, cfg)
-        best_build = max(build_results, key=lambda b: build_results[b].score(self.objective))
+        best_build = max(
+            build_results,
+            key=lambda b: build_results[b].score(self.objective, self.workload),
+        )
 
         # Stage 2: quantization sweep on the winning build.
         best = build_results[best_build]

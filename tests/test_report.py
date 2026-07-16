@@ -31,6 +31,7 @@ def test_build_summary_headline():
     assert summary["headline"]["size_reduction_pct"] == 70.0
     assert summary["headline"]["arm_build_speedup_x"] == 1.8
     assert summary["host"]["arch"] == "aarch64"
+    assert summary["best"]["workload_tps"] == 204.545
 
 
 def test_write_json_and_lock(tmp_path):
@@ -51,5 +52,6 @@ def test_markdown_has_sections_and_no_em_dash(tmp_path):
     assert "Headline" in text
     assert "Before and after" in text
     assert "Pareto front" in text
+    assert "workload tok/s" in text
     # The whole project avoids em dashes on purpose.
     assert "\u2014" not in text

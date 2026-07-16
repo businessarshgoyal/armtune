@@ -89,7 +89,25 @@ class BenchResult:
     def model_size_mb(self) -> float:
         return self.model_size_bytes / (1024 * 1024)
 
-    def score(self, objective: str) -> float:
+    def effective_tps(self, workload: Workload) -> float:
+        """End-to-end token throughput for the measured workload."""
+        total_tokens = workload.n_prompt + workload.n_gen
+        if not self.ok or total_tokens <= 0:
+            return 0.0
+
+        elapsed = 0.0
+        for tokens, rate in (
+            (workload.n_prompt, self.pp_tps),
+            (workload.n_gen, self.tg_tps),
+        ):
+            if tokens <= 0:
+                continue
+            if rate <= 0:
+                return 0.0
+            elapsed += tokens / rate
+        return total_tokens / elapsed if elapsed > 0 else 0.0
+
+    def score(self, objective: str, workload: Workload | None = None) -> float:
         """Single number the search maximizes for a given objective."""
         if not self.ok:
             return float("-inf")
@@ -97,8 +115,7 @@ class BenchResult:
             # Decode speed is what a chat user feels, so weight tg heavily.
             return self.tg_tps
         if objective == "throughput":
-            # Batch/serving workloads care about prefill too.
-            return 0.5 * self.pp_tps + 0.5 * self.tg_tps
+            return self.effective_tps(workload or Workload())
         if objective == "balanced":
             return 0.3 * self.pp_tps + 0.7 * self.tg_tps
         raise ValueError(f"unknown objective: {objective}")
