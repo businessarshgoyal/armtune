@@ -13,7 +13,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from .search import TuneReport, pareto_front
-from .space import BenchResult
+from .space import BenchResult, Workload
 
 
 def _fmt(x: float, unit: str = "") -> str:
@@ -51,23 +51,24 @@ def build_summary(report: TuneReport) -> dict:
             "backend": report.best.backend,
             "llama_commit": report.best.build_commit,
         },
-        "baseline": _result_dict(report.baseline),
-        "best": _result_dict(report.best),
+        "baseline": _result_dict(report.baseline, report.workload),
+        "best": _result_dict(report.best, report.workload),
         "headline": {
             "decode_speedup_x": round(report.speedup_vs_baseline(), 2),
             "size_reduction_pct": round(100 * report.size_reduction(), 1),
             "arm_build_speedup_x": round(report.build_speedup(), 2),
         },
-        "pareto_front": [_result_dict(t) for t in front],
-        "trials": [_result_dict(t) for t in report.trials],
+        "pareto_front": [_result_dict(t, report.workload) for t in front],
+        "trials": [_result_dict(t, report.workload) for t in report.trials],
     }
 
 
-def _result_dict(r: BenchResult) -> dict:
+def _result_dict(r: BenchResult, workload: Workload) -> dict:
     return {
         "config": r.config.to_dict(),
         "pp_tps": round(r.pp_tps, 3),
         "tg_tps": round(r.tg_tps, 3),
+        "workload_tps": round(r.effective_tps(workload), 3),
         "size_mb": round(r.model_size_mb, 2),
         "ok": r.ok,
         "error": r.error,
@@ -155,10 +156,24 @@ def write_markdown(report: TuneReport, out_dir: Path, charts: list[str] | None =
     lines.append("")
     lines.append(_table(
         [
-            ["baseline", b.config.describe(), _fmt(b.pp_tps), _fmt(b.tg_tps), _fmt(b.model_size_mb)],
-            ["tuned", best.config.describe(), _fmt(best.pp_tps), _fmt(best.tg_tps), _fmt(best.model_size_mb)],
+            [
+                "baseline",
+                b.config.describe(),
+                _fmt(b.pp_tps),
+                _fmt(b.tg_tps),
+                _fmt(b.effective_tps(report.workload)),
+                _fmt(b.model_size_mb),
+            ],
+            [
+                "tuned",
+                best.config.describe(),
+                _fmt(best.pp_tps),
+                _fmt(best.tg_tps),
+                _fmt(best.effective_tps(report.workload)),
+                _fmt(best.model_size_mb),
+            ],
         ],
-        ["", "config", "prefill tok/s", "decode tok/s", "size MB"],
+        ["", "config", "prefill tok/s", "decode tok/s", "workload tok/s", "size MB"],
     ))
     lines.append("")
 
@@ -193,10 +208,22 @@ def write_markdown(report: TuneReport, out_dir: Path, charts: list[str] | None =
     lines.append("## All trials")
     lines.append("")
     ok_trials = [t for t in report.trials if t.ok]
-    ok_trials.sort(key=lambda t: t.tg_tps, reverse=True)
+    ok_trials.sort(
+        key=lambda t: t.score(report.objective, report.workload),
+        reverse=True,
+    )
     lines.append(_table(
-        [[t.config.describe(), _fmt(t.pp_tps), _fmt(t.tg_tps), _fmt(t.model_size_mb)] for t in ok_trials],
-        ["config", "prefill tok/s", "decode tok/s", "size MB"],
+        [
+            [
+                t.config.describe(),
+                _fmt(t.pp_tps),
+                _fmt(t.tg_tps),
+                _fmt(t.effective_tps(report.workload)),
+                _fmt(t.model_size_mb),
+            ]
+            for t in ok_trials
+        ],
+        ["config", "prefill tok/s", "decode tok/s", "workload tok/s", "size MB"],
     ))
     lines.append("")
     lines.append("---")

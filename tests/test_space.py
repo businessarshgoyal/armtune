@@ -1,4 +1,6 @@
-from armtune.space import BenchResult, RunConfig, default_thread_choices
+import pytest
+
+from armtune.space import BenchResult, RunConfig, Workload, default_thread_choices
 
 
 def test_thread_choices_small():
@@ -31,8 +33,27 @@ def test_describe_contains_knobs():
 def test_score_objectives():
     r = BenchResult(config=RunConfig(), pp_tps=100.0, tg_tps=40.0)
     assert r.score("latency") == 40.0
-    assert r.score("throughput") == 70.0
+    assert r.score("throughput") == pytest.approx(76.923, rel=1e-5)
     assert 40.0 < r.score("balanced") < 70.0
+
+
+def test_throughput_score_accounts_for_the_selected_workload():
+    prefill_fast = BenchResult(config=RunConfig(), pp_tps=300.0, tg_tps=30.0)
+    decode_fast = BenchResult(config=RunConfig(), pp_tps=100.0, tg_tps=60.0)
+
+    prompt_heavy = Workload(n_prompt=1024, n_gen=32)
+    generation_heavy = Workload(n_prompt=32, n_gen=1024)
+
+    assert prefill_fast.score("throughput", prompt_heavy) > decode_fast.score("throughput", prompt_heavy)
+    assert decode_fast.score("throughput", generation_heavy) > prefill_fast.score(
+        "throughput", generation_heavy
+    )
+
+
+def test_effective_tps_requires_rates_for_requested_phases():
+    result = BenchResult(config=RunConfig(), pp_tps=100.0, tg_tps=0.0)
+    assert result.effective_tps(Workload(n_prompt=128, n_gen=0)) == 100.0
+    assert result.effective_tps(Workload(n_prompt=128, n_gen=32)) == 0.0
 
 
 def test_failed_result_scores_negative_infinity():

@@ -68,6 +68,29 @@ def test_quick_space_is_smaller():
     assert len(report.trials) <= 6
 
 
+def test_throughput_tuner_compares_configs_using_the_workload():
+    prompt_fast = BenchResult(config=RunConfig(), pp_tps=300.0, tg_tps=30.0)
+    decode_fast = BenchResult(config=RunConfig(), pp_tps=100.0, tg_tps=60.0)
+
+    prompt_tuner = FakeTuner(
+        None,
+        None,
+        _cpu(),
+        objective="throughput",
+        workload=Workload(n_prompt=1024, n_gen=32),
+    )
+    decode_tuner = FakeTuner(
+        None,
+        None,
+        _cpu(),
+        objective="throughput",
+        workload=Workload(n_prompt=32, n_gen=1024),
+    )
+
+    assert prompt_tuner._better(prompt_fast, decode_fast) is prompt_fast
+    assert decode_tuner._better(prompt_fast, decode_fast) is decode_fast
+
+
 def test_pareto_front_is_monotonic():
     tuner = FakeTuner(None, None, _cpu(), objective="latency", workload=Workload(reps=1))
     report = tuner.run(DEFAULT_MODEL, SearchSpec())
